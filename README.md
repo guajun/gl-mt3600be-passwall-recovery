@@ -17,6 +17,27 @@ At boot, `passwall-recovery`:
 Kernel packages are intentionally not stored offline. Their versions must match
 the kernel in the newly installed firmware.
 
+## One-line installation
+
+Run this as `root` on a GL-MT3600BE. Git and SSH agent forwarding are not
+required:
+
+```sh
+uclient-fetch -qO- https://raw.githubusercontent.com/guajun/gl-mt3600be-passwall-recovery/v1.0.0/installer.sh | sh
+```
+
+The versioned installer verifies the router model and package architecture,
+checks the release archive against a pinned SHA-256 digest, rejects unsafe
+archive entries, and verifies every offline payload file before installation.
+It preserves the old recovery directory until PassWall recovery succeeds and
+rolls back that directory if installation fails.
+
+To test only the download and verification path:
+
+```sh
+uclient-fetch -qO- https://raw.githubusercontent.com/guajun/gl-mt3600be-passwall-recovery/v1.0.0/installer.sh | sh -s -- --verify-only
+```
+
 ## Files on the router
 
 ```text
@@ -30,10 +51,10 @@ recovery layer and the local PassWall configuration during sysupgrade.
 
 ## Offline payload
 
-The IPK and Geo files are third-party binary artifacts and are deliberately not
-committed. [`offline-repository/SHA256SUMS`](offline-repository/SHA256SUMS)
-records the exact payload currently installed on the router, so it can be
-audited or reconstructed without putting binaries in Git history.
+The IPK and Geo files are third-party binary artifacts. They are published in
+the versioned GitHub Release archive rather than committed to Git history.
+[`offline-repository/SHA256SUMS`](offline-repository/SHA256SUMS) records the
+exact payload currently installed on the router so it can be audited.
 
 The expected layout is:
 
@@ -55,7 +76,7 @@ Manual verification and recovery:
 /etc/init.d/passwall-recovery recover
 ```
 
-## Restoring the custom layer
+## Manual restoration
 
 1. Restore the offline payload to `/etc/passwall-recovery` and verify it with
    `sha256sum -c SHA256SUMS` from that directory.
