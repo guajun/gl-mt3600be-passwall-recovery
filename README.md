@@ -28,7 +28,7 @@ Run this as `root` on a GL-MT3600BE. Git and SSH agent forwarding are not
 required:
 
 ```sh
-uclient-fetch -qO- https://raw.githubusercontent.com/guajun/gl-mt3600be-passwall-recovery/v1.1.0/installer.sh | sh
+uclient-fetch -qO- https://raw.githubusercontent.com/guajun/gl-mt3600be-passwall-recovery/v1.1.1/installer.sh | sh
 ```
 
 The versioned installer verifies the router model and package architecture,
@@ -40,7 +40,7 @@ rolls back that directory if installation fails.
 To test only the download and verification path:
 
 ```sh
-uclient-fetch -qO- https://raw.githubusercontent.com/guajun/gl-mt3600be-passwall-recovery/v1.1.0/installer.sh | sh -s -- --verify-only
+uclient-fetch -qO- https://raw.githubusercontent.com/guajun/gl-mt3600be-passwall-recovery/v1.1.1/installer.sh | sh -s -- --verify-only
 ```
 
 ## Files on the router
