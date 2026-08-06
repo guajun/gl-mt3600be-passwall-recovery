@@ -2,9 +2,9 @@
 
 set -eu
 
-VERSION="v1.1.0"
+VERSION="v1.1.1"
 REPOSITORY="guajun/gl-mt3600be-passwall-recovery"
-ASSET="gl-mt3600be-passwall-recovery-v1.1.0.tar.gz"
+ASSET="gl-mt3600be-passwall-recovery-v1.1.1.tar.gz"
 ARCHIVE_SHA256="2d10b4cae4e9a6d8bdc5364bb5f3bc4a88c0555e48b3a3e849bfaa68cc1b077b"
 
 VERIFY_ONLY=0
@@ -137,7 +137,7 @@ validate_archive_paths() {
         esac
 
         case "$path" in
-            etc/init.d/passwall-recovery|etc/passwall-recovery|etc/passwall-recovery/|etc/passwall-recovery/*)
+            etc|etc/|etc/init.d|etc/init.d/|etc/init.d/passwall-recovery|etc/passwall-recovery|etc/passwall-recovery/|etc/passwall-recovery/*)
                 ;;
             *)
                 die "unexpected archive path: $path"
