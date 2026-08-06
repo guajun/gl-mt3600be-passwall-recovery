@@ -24,3 +24,4 @@ offline-repository/data/
 .DS_Store
 Thumbs.db
 *.swp
+dist/

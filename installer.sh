@@ -2,10 +2,10 @@
 
 set -eu
 
-VERSION="v1.0.0"
+VERSION="v1.1.0"
 REPOSITORY="guajun/gl-mt3600be-passwall-recovery"
-ASSET="gl-mt3600be-passwall-recovery-v1.0.0.tar.gz"
-ARCHIVE_SHA256="42390ae8380409cf1ef6914de1d1c8c9053f5238f527fb4ade28f5694f7da40d"
+ASSET="gl-mt3600be-passwall-recovery-v1.1.0.tar.gz"
+ARCHIVE_SHA256="2d10b4cae4e9a6d8bdc5364bb5f3bc4a88c0555e48b3a3e849bfaa68cc1b077b"
 
 VERIFY_ONLY=0
 WORKDIR=""
@@ -268,6 +268,10 @@ ensure_sysupgrade_line '/etc/config/passwall'
 ensure_sysupgrade_line '/etc/config/passwall_server'
 ensure_sysupgrade_line '/etc/init.d/passwall-recovery'
 ensure_sysupgrade_line '/etc/rc.d/S98passwall-recovery'
+ensure_sysupgrade_line '/etc/init.d/passwall-cloud-direct'
+ensure_sysupgrade_line '/etc/rc.d/S99passwall-cloud-direct'
+ensure_sysupgrade_line '/usr/sbin/passwall-cloud-direct'
+ensure_sysupgrade_line '/etc/dropbear/authorized_keys'
 
 SWAPPED=0
 if [ "$HAD_REPOSITORY" -eq 1 ]; then

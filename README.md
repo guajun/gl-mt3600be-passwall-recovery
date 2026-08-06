@@ -14,6 +14,11 @@ At boot, `passwall-recovery`:
 4. restores the Xray geo data and symlinks;
 5. enables PassWall and starts it only when recovery changed the installation.
 
+It also restores the `passwall-cloud-direct` service. That service keeps
+short-lived public IPv4 leases in a dedicated `pwr_cloud_direct` ipset and
+places matching `RETURN` rules before PassWall's TCP redirect and UDP TPROXY
+rules. It does not edit subscriptions, proxy nodes, or PassWall's rule files.
+
 Kernel packages are intentionally not stored offline. Their versions must match
 the kernel in the newly installed firmware.
 
@@ -23,7 +28,7 @@ Run this as `root` on a GL-MT3600BE. Git and SSH agent forwarding are not
 required:
 
 ```sh
-uclient-fetch -qO- https://raw.githubusercontent.com/guajun/gl-mt3600be-passwall-recovery/v1.0.0/installer.sh | sh
+uclient-fetch -qO- https://raw.githubusercontent.com/guajun/gl-mt3600be-passwall-recovery/v1.1.0/installer.sh | sh
 ```
 
 The versioned installer verifies the router model and package architecture,
@@ -35,7 +40,7 @@ rolls back that directory if installation fails.
 To test only the download and verification path:
 
 ```sh
-uclient-fetch -qO- https://raw.githubusercontent.com/guajun/gl-mt3600be-passwall-recovery/v1.0.0/installer.sh | sh -s -- --verify-only
+uclient-fetch -qO- https://raw.githubusercontent.com/guajun/gl-mt3600be-passwall-recovery/v1.1.0/installer.sh | sh -s -- --verify-only
 ```
 
 ## Files on the router
@@ -44,7 +49,55 @@ uclient-fetch -qO- https://raw.githubusercontent.com/guajun/gl-mt3600be-passwall
 /etc/init.d/passwall-recovery
 /etc/passwall-recovery/
 /etc/rc.d/S98passwall-recovery -> ../init.d/passwall-recovery
+/etc/init.d/passwall-cloud-direct
+/usr/sbin/passwall-cloud-direct
 ```
+
+## Dynamic Aliyun direct routing
+
+Each cloud host has an independent slot and a dedicated SSH key. The key is
+restricted by Dropbear to one forced command, so it cannot open a router shell,
+forward ports, or change another host's lease. Clients renew every five minutes;
+the router expires a missing client after two hours. A changed public IP
+replaces the old address on the next successful renewal.
+
+Install a client on each cloud host:
+
+```sh
+curl -fsSL \
+  https://github.com/guajun/gl-mt3600be-passwall-recovery/releases/latest/download/install-cloud-direct-client.sh \
+  | sudo bash -s -- --slot hk --router 10.244.71.148 --no-start
+```
+
+Use a different slot such as `sz` for the other instance. The installer prints
+one restricted public-key line. Add that line to
+`/etc/dropbear/authorized_keys` on the router. Obtain the router's public host
+key and fingerprint locally:
+
+```sh
+dropbearkey -y -f /etc/dropbear/dropbear_ed25519_host_key
+```
+
+Pin that public key as `10.244.71.148 ssh-ed25519 ...` in
+`/etc/passwall-cloud-direct-client/known_hosts` on the cloud host, then run:
+
+```sh
+systemctl start passwall-cloud-direct-client.timer
+systemctl start passwall-cloud-direct-client.service
+```
+
+Check the live leases and rule counters on the router:
+
+```sh
+/usr/sbin/passwall-cloud-direct status
+ipset list pwr_cloud_direct
+iptables-save | grep passwall-cloud-direct
+```
+
+The renewal path uses ZeroTier only as a control channel. If official Planet
+connectivity and every Moon path are all unavailable immediately after a public
+IP change, renewal cannot bootstrap itself; use the separate ZeroTier path
+diagnostic and manually register the current address as a recovery action.
 
 The entries in [`sysupgrade.conf.snippet`](sysupgrade.conf.snippet) preserve the
 recovery layer and the local PassWall configuration during sysupgrade.

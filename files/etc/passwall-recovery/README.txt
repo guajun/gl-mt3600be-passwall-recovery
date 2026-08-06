@@ -8,3 +8,7 @@ must match the firmware kernel after a sysupgrade.
 Manual checks:
   /etc/init.d/passwall-recovery verify
   /etc/init.d/passwall-recovery recover
+
+The recovery service also restores passwall-cloud-direct. That companion
+service maintains independent, expiring public IPv4 leases for cloud hosts and
+replays its direct-routing rules after PassWall restarts.
